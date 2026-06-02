@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triage Inteligente de Correos · Asistente de IA para Seguros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0A2540;
+  --navy-2:#0D3157;
+  --blue:#1B4F8A;
+  --blue-soft:#2E6FB7;
+  --teal:#10B5A6;
+  --teal-deep:#0E8C81;
+  --green:#16A34A;
+  --bg:#F5F8FC;
+  --bg-2:#EAF1F8;
+  --card:#FFFFFF;
+  --ink:#0B2138;
+  --ink-2:#3F5870;
+  --line:#DCE6F1;
+  --shadow:0 10px 30px -12px rgba(10,37,64,.18);
+  --shadow-lg:0 24px 60px -20px rgba(10,37,64,.30);
+  --radius:18px;
+  --maxw:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,.font-display{font-family:'Poppins',sans-serif;line-height:1.15;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'Poppins',sans-serif;font-weight:600;font-size:.74rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);
+  background:rgba(16,181,166,.10);border:1px solid rgba(16,181,166,.22);
+  padding:7px 14px;border-radius:999px;margin-bottom:20px;
+}
+.eyebrow.light{color:#7FE9DC;background:rgba(16,181,166,.14);border-color:rgba(16,181,166,.35)}
+.section{padding:104px 0;position:relative}
+.section h2{font-size:clamp(1.9rem,3.6vw,2.85rem);font-weight:700;color:var(--navy);max-width:18ch}
+.section .lead{font-size:1.08rem;color:var(--ink-2);max-width:62ch;margin-top:18px}
+.center{text-align:center}
+.center .lead{margin-left:auto;margin-right:auto}
+.center .eyebrow,.center h2{margin-left:auto;margin-right:auto}
+.center h2{display:block}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(247,250,253,.72);backdrop-filter:blur(14px);
+  border-bottom:1px solid transparent;transition:.3s;
+}
+nav.scrolled{background:rgba(247,250,253,.92);border-bottom:1px solid var(--line);box-shadow:0 6px 22px -16px rgba(10,37,64,.4)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:70px;max-width:var(--maxw);margin:0 auto;padding:0 28px}
+.brand{display:flex;align-items:center;gap:11px;font-family:'Poppins';font-weight:700;color:var(--navy);font-size:1.04rem}
+.brand .logo{
+  width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;
+  box-shadow:0 6px 16px -6px rgba(16,181,166,.7);
+}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-links a{
+  font-size:.86rem;font-weight:500;color:var(--ink-2);padding:9px 13px;border-radius:9px;transition:.2s;
+}
+.nav-links a:hover{color:var(--navy);background:var(--bg-2)}
+.nav-cta{
+  background:var(--navy);color:#fff !important;font-weight:600;padding:10px 18px !important;border-radius:10px !important;
+}
+.nav-cta:hover{background:var(--blue) !important}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px}
+.burger span{width:24px;height:2px;background:var(--navy);border-radius:2px;transition:.3s}
+
+/* HERO */
+.hero{
+  position:relative;color:#EAF2FB;padding:148px 0 110px;overflow:hidden;
+  background:
+    radial-gradient(900px 500px at 78% -10%,rgba(16,181,166,.30),transparent 60%),
+    radial-gradient(800px 600px at 8% 110%,rgba(46,111,183,.40),transparent 60%),
+    linear-gradient(160deg,#081C30 0%,#0A2540 45%,#0D3157 100%);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:46px 46px;mask-image:radial-gradient(circle at 60% 30%,#000,transparent 75%);
+}
+.hero .wrap{position:relative;z-index:2}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:54px;align-items:center}
+.hero h1{font-size:clamp(2.3rem,5vw,4rem);font-weight:800;color:#fff}
+.hero h1 .accent{
+  background:linear-gradient(100deg,#36D6C6,#7FB6F2);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p.sub{font-size:1.18rem;color:#AFC4DC;margin-top:22px;max-width:54ch}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;font-family:'Poppins';font-weight:600;font-size:.96rem;
+  padding:15px 28px;border-radius:12px;cursor:pointer;border:none;transition:.25s;
+}
+.btn-primary{background:linear-gradient(120deg,var(--teal),#19C9B8);color:#06231F;box-shadow:0 14px 34px -12px rgba(16,181,166,.8)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 44px -12px rgba(16,181,166,.9)}
+.btn-ghost{background:rgba(255,255,255,.06);color:#EAF2FB;border:1px solid rgba(255,255,255,.22)}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.hero-stats{display:flex;gap:34px;margin-top:48px;flex-wrap:wrap}
+.hero-stats .st .n{font-family:'Poppins';font-weight:700;font-size:1.8rem;color:#fff}
+.hero-stats .st .l{font-size:.82rem;color:#8FA8C4;max-width:18ch}
+
+/* hero card — mini live feed */
+.hero-card{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px;
+  box-shadow:var(--shadow-lg);backdrop-filter:blur(6px);
+}
+.hc-head{display:flex;align-items:center;gap:10px;font-family:'Poppins';font-weight:600;font-size:.92rem;color:#EAF2FB;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:16px}
+.hc-dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(16,181,166,.2);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hc-row{display:flex;gap:12px;padding:11px 0;align-items:flex-start;opacity:0;transform:translateY(8px);animation:fadeRow .5s forwards}
+.hc-row:nth-child(2){animation-delay:.3s}.hc-row:nth-child(3){animation-delay:.7s}.hc-row:nth-child(4){animation-delay:1.1s}.hc-row:nth-child(5){animation-delay:1.5s}
+@keyframes fadeRow{to{opacity:1;transform:none}}
+.hc-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:14px}
+.hc-ic.b1{background:rgba(127,182,242,.18);color:#9DC6F5}
+.hc-ic.b2{background:rgba(16,181,166,.2);color:#5BE3D4}
+.hc-ic.b3{background:rgba(22,163,74,.2);color:#5FD98C}
+.hc-tx{font-size:.85rem;color:#C6D7EA}.hc-tx b{color:#fff;font-weight:600}
+.hc-tag{display:inline-block;font-size:.68rem;font-family:'Poppins';font-weight:600;padding:2px 8px;border-radius:6px;margin-top:3px;background:rgba(16,181,166,.16);color:#5BE3D4}
+
+/* CARDS GENERIC */
+.grid{display:grid;gap:22px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px;
+  box-shadow:var(--shadow);transition:.3s;
+}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:rgba(16,181,166,.4)}
+.card .ic{
+  width:52px;height:52px;border-radius:13px;display:grid;place-items:center;margin-bottom:18px;
+  background:linear-gradient(135deg,rgba(27,79,138,.12),rgba(16,181,166,.14));color:var(--blue);
+}
+.card .ic svg{width:26px;height:26px}
+.card h3{font-size:1.16rem;font-weight:600;color:var(--navy);margin-bottom:9px}
+.card p{font-size:.95rem;color:var(--ink-2)}
+
+/* PROBLEM */
+#problema{background:linear-gradient(180deg,#fff,var(--bg))}
+.prob-card .ic{background:linear-gradient(135deg,rgba(225,79,68,.10),rgba(244,160,67,.14));color:#D8513F}
+.prob-card .ic svg{stroke:#D8513F}
+
+/* SOLUTION / FLOW */
+#solucion{background:var(--navy);color:#DCE9F6;
+  background:radial-gradient(700px 400px at 90% 0%,rgba(16,181,166,.16),transparent 60%),linear-gradient(170deg,#0A2540,#0D3157);}
+#solucion h2{color:#fff}#solucion .lead{color:#A9C0DA}
+.flow{margin-top:56px;display:flex;flex-direction:column;gap:0;align-items:center}
+.f-node{
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:18px 24px;
+  display:flex;align-items:center;gap:14px;min-width:300px;max-width:440px;width:100%;justify-content:center;
+  box-shadow:0 12px 30px -16px rgba(0,0,0,.5);
+}
+.f-node .fic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:18px}
+.f-node .ft{font-family:'Poppins';font-weight:600;font-size:.98rem;color:#fff}
+.f-node .fd{font-size:.82rem;color:#A9C0DA}
+.fic.blue{background:rgba(127,182,242,.18);color:#9DC6F5}
+.fic.teal{background:rgba(16,181,166,.22);color:#5BE3D4}
+.fic.green{background:rgba(22,163,74,.22);color:#5FD98C}
+.fic.amber{background:rgba(244,160,67,.2);color:#F4B04B}
+.f-arrow{width:2px;height:30px;background:linear-gradient(var(--teal),transparent);margin:6px 0;position:relative}
+.f-arrow::after{content:"";position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--teal)}
+.f-diamond{
+  background:linear-gradient(135deg,var(--teal-deep),var(--teal));color:#06231F;
+  font-family:'Poppins';font-weight:700;padding:14px 28px;border-radius:999px;font-size:.95rem;
+  box-shadow:0 14px 30px -12px rgba(16,181,166,.7);
+}
+.f-branch{display:flex;gap:24px;width:100%;max-width:760px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.f-col{flex:1;min-width:240px;display:flex;flex-direction:column;align-items:center}
+.f-label{font-family:'Poppins';font-weight:600;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:8px;margin-bottom:10px}
+.f-label.no{background:rgba(216,81,63,.18);color:#F2A79D}
+.f-label.yes{background:rgba(22,163,74,.2);color:#7FE3A0}
+.f-mini{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:13px 16px;width:100%;text-align:center;font-size:.88rem;color:#C6D7EA;margin-bottom:9px}
+.f-mini b{color:#fff;font-weight:600;display:block;font-family:'Poppins';font-size:.84rem}
+
+/* USE CASES */
+.uc{display:flex;flex-direction:column;gap:14px;margin-top:50px}
+.uc-item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:.25s}
+.uc-item:hover{border-color:rgba(16,181,166,.45)}
+.uc-head{display:flex;align-items:center;gap:16px;padding:20px 24px;cursor:pointer;user-select:none}
+.uc-badge{font-family:'Poppins';font-weight:700;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;padding:6px 12px;border-radius:8px;flex:none;color:#fff}
+.uc-1{background:#2E6FB7}.uc-2{background:#7C4DBC}.uc-3{background:#0E8C81}.uc-4{background:#C2563B}.uc-5{background:#C99021}
+.uc-head h3{font-size:1.08rem;font-weight:600;color:var(--navy);flex:1}
+.uc-toggle{font-size:1.4rem;color:var(--teal-deep);transition:.3s;font-family:'Poppins'}
+.uc-item.open .uc-toggle{transform:rotate(45deg)}
+.uc-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.uc-inner{padding:0 24px 24px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.uc-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.uc-box .t{font-family:'Poppins';font-weight:600;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.uc-box.mail .t{color:var(--blue)}
+.uc-box.action .t{color:var(--teal-deep)}
+.uc-box p{font-size:.92rem;color:var(--ink)}
+.uc-box ul{list-style:none;margin-top:6px}
+.uc-box li{font-size:.9rem;color:var(--ink-2);padding:4px 0 4px 22px;position:relative}
+.uc-box li::before{content:"";position:absolute;left:0;top:11px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+
+/* STATS / CHARTS */
+#sector{background:linear-gradient(180deg,var(--bg),#fff)}
+.bigstat{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:48px 0 26px}
+.bs{background:linear-gradient(150deg,var(--navy),var(--blue));color:#fff;border-radius:var(--radius);padding:30px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.bs::after{content:"";position:absolute;right:-30px;bottom:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(16,181,166,.4),transparent 70%)}
+.bs .n{font-family:'Poppins';font-weight:800;font-size:2.6rem;background:linear-gradient(100deg,#fff,#7FE9DC);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bs .d{font-size:.96rem;color:#C6D7EA;margin-top:6px}
+.bs .src{font-size:.72rem;color:#7FA0C2;margin-top:14px;border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px}
+.chart-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 26px 18px;box-shadow:var(--shadow)}
+.chart-card h3{font-size:1.08rem;font-weight:600;color:var(--navy);margin-bottom:4px}
+.chart-card .csub{font-size:.86rem;color:var(--ink-2);margin-bottom:18px}
+.chart-box{position:relative;height:280px}
+.src-cap{font-size:.74rem;color:var(--ink-2);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;gap:7px;align-items:flex-start}
+.src-cap b{color:var(--navy);font-weight:600}
+.est-tag{display:inline-block;font-family:'Poppins';font-weight:600;font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;background:rgba(244,160,67,.16);color:#B5731A;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:middle}
+.span2{grid-column:span 2}
+
+/* SALESFORCE POSSIBILITIES */
+#salesforce{background:var(--bg-2)}
+.sf-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:24px;box-shadow:var(--shadow);transition:.25s;position:relative;overflow:hidden}
+.sf-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.sf-card .ic{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;margin-bottom:15px;background:linear-gradient(135deg,rgba(27,79,138,.12),rgba(16,181,166,.16));color:var(--teal-deep)}
+.sf-card .ic svg{width:24px;height:24px}
+.sf-card h3{font-size:1.02rem;font-weight:600;color:var(--navy);margin-bottom:7px}
+.sf-card p{font-size:.88rem;color:var(--ink-2)}
+.sf-card .future{position:absolute;top:14px;right:14px;font-family:'Poppins';font-weight:600;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-deep);background:rgba(16,181,166,.12);padding:3px 8px;border-radius:6px}
+
+/* ROI */
+#roi{background:linear-gradient(180deg,#fff,var(--bg))}
+.roi-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px;box-shadow:var(--shadow);text-align:center;border-top:4px solid var(--teal)}
+.roi-card .n{font-family:'Poppins';font-weight:800;font-size:2.7rem;color:var(--navy)}
+.roi-card .n span{font-size:1.3rem;color:var(--teal-deep)}
+.roi-card .l{font-size:.96rem;color:var(--ink-2);margin-top:6px;font-weight:500}
+.roi-note{text-align:center;font-size:.82rem;color:var(--ink-2);margin-top:30px;font-style:italic}
+
+/* ROADMAP */
+#roadmap{background:var(--navy);color:#DCE9F6;background:linear-gradient(170deg,#0A2540,#0D3157)}
+#roadmap h2{color:#fff}#roadmap .lead{color:#A9C0DA}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:54px;position:relative}
+.road::before{content:"";position:absolute;top:30px;left:8%;right:8%;height:2px;background:linear-gradient(90deg,var(--teal),rgba(127,182,242,.4));z-index:0}
+.phase{position:relative;z-index:1}
+.phase .num{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;margin:0 auto 22px;font-family:'Poppins';font-weight:700;font-size:1.4rem;color:#06231F;background:linear-gradient(135deg,var(--teal),#19C9B8);box-shadow:0 12px 30px -10px rgba(16,181,166,.8);border:4px solid #0D3157}
+.phase-card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:26px;text-align:center}
+.phase-card h3{color:#fff;font-size:1.2rem;font-weight:600;margin-bottom:6px}
+.phase-card .pp{font-family:'Poppins';font-size:.74rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5BE3D4;margin-bottom:14px}
+.phase-card ul{list-style:none;text-align:left}
+.phase-card li{font-size:.9rem;color:#C6D7EA;padding:7px 0 7px 24px;position:relative}
+.phase-card li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:700}
+
+/* CLOSING */
+#cierre{background:
+  radial-gradient(700px 400px at 50% -10%,rgba(16,181,166,.22),transparent 60%),
+  linear-gradient(160deg,#081C30,#0A2540);color:#EAF2FB;text-align:center}
+#cierre h2{color:#fff;max-width:20ch;margin:0 auto;font-size:clamp(2rem,4vw,3rem)}
+#cierre .lead{color:#AFC4DC;margin:22px auto 0}
+.close-cta{margin-top:40px}
+
+/* FOOTER */
+footer{background:#06182A;color:#7FA0C2;padding:40px 0;text-align:center;font-size:.85rem}
+footer .brand{justify-content:center;color:#fff;margin-bottom:14px}
+footer .disc{max-width:70ch;margin:14px auto 0;font-size:.78rem;color:#5C7896;line-height:1.6}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+.reveal.visible{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.32s}
+
+/* RESPONSIVE */
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .chart-grid{grid-template-columns:1fr}.span2{grid-column:auto}
+  .bigstat{grid-template-columns:1fr}
+  .road{grid-template-columns:1fr;gap:40px}.road::before{display:none}
+  .uc-inner{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .section{padding:74px 0}.wrap{padding:0 20px}
+  .g4,.g3,.g2{grid-template-columns:1fr}
+  .nav-links{position:fixed;top:70px;left:0;right:0;background:#fff;flex-direction:column;padding:16px;gap:4px;border-bottom:1px solid var(--line);box-shadow:var(--shadow);transform:translateY(-130%);transition:.35s;align-items:stretch}
+  .nav-links.show{transform:none}
+  .nav-links a{padding:13px}.burger{display:flex}
+  .hero-stats{gap:24px}
+  .f-node{min-width:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-in">
+    <a href="#hero" class="brand"><span class="logo">◆</span> Trustcore IA</a>
+    <div class="nav-links" id="navLinks">
+      <a href="#problema">El problema</a>
+      <a href="#solucion">La solución</a>
+      <a href="#casos">Casos de uso</a>
+      <a href="#sector">El sector</a>
+      <a href="#salesforce">Salesforce</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#cierre" class="nav-cta">La propuesta</a>
+    </div>
+    <div class="burger" id="burger"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow light"><span class="hc-dot"></span> Propuesta interna · Operaciones / Backoffice</span>
+        <h1>Un asistente de IA que <span class="accent">lee, clasifica y actúa</span> sobre cada correo de las aseguradoras</h1>
+        <p class="sub">Como parte del equipo de operaciones, construí un asistente que automatiza el triage de la bandeja de entrada de nuestro equipo comercial: cada correo se analiza, se conecta con la póliza correcta en Salesforce y se convierte en una acción concreta —sin intervención manual.</p>
+        <div class="hero-cta">
+          <a href="#solucion" class="btn btn-primary">Ver cómo funciona →</a>
+          <a href="#sector" class="btn btn-ghost">Las cifras del sector</a>
+        </div>
+        <div class="hero-stats">
+          <div class="st"><div class="n">~0 min</div><div class="l">de lectura y clasificación manual por correo</div></div>
+          <div class="st"><div class="n">24/7</div><div class="l">monitoreo continuo de la bandeja</div></div>
+          <div class="st"><div class="n">100%</div><div class="l">de correos relevantes reflejados en el CRM</div></div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="hc-head"><span class="hc-dot"></span> Bandeja monitoreada · en vivo</div>
+        <div class="hc-row"><div class="hc-ic b1">✉️</div><div class="hc-tx"><b>Laboratorio Clínico — Resultados listos</b><br>Póliza #LV-48201 · cliente identificado<span class="hc-tag">Relevante</span></div></div>
+        <div class="hc-row"><div class="hc-ic b2">⚙️</div><div class="hc-tx"><b>Oportunidad encontrada en Salesforce</b><br>Estado → <b style="display:inline">Scheduling Labs</b></div></div>
+        <div class="hc-row"><div class="hc-ic b3">✅</div><div class="hc-tx"><b>Tarea creada para el comercial</b><br>«Agendar toma de laboratorios del cliente»</div></div>
+        <div class="hc-row"><div class="hc-ic b1">🗑️</div><div class="hc-tx"><b>Newsletter promocional</b><br>Descartado automáticamente <span class="hc-tag" style="background:rgba(216,81,63,.16);color:#F2A79D">Ignorado</span></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PROBLEMA -->
+<section class="section" id="problema">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">El costo de hacerlo a mano</span>
+      <h2>Procesar correos de aseguradoras manualmente drena tiempo, dinero y oportunidades</h2>
+      <p class="lead">Cada día, nuestro equipo abre decenas de correos de laboratorios, médicos y aseguradoras. Leerlos, entender qué piden, buscar la póliza, crear la tarea y actualizar el CRM consume horas que deberían dedicarse al cliente.</p>
+    </div>
+    <div class="grid g4" style="margin-top:54px">
+      <div class="card prob-card reveal d1">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Tiempo perdido</h3>
+        <p>Horas semanales dedicadas a leer, clasificar y transcribir correos al CRM en lugar de atender clientes y cerrar pólizas.</p>
+      </div>
+      <div class="card prob-card reveal d2">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+        <h3>Errores humanos</h3>
+        <p>Pólizas mal vinculadas, estados desactualizados y tareas que nunca se crean. Cada error se traduce en riesgo de cumplimiento y reprocesos.</p>
+      </div>
+      <div class="card prob-card reveal d3">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3>Retrasos en el seguimiento</h3>
+        <p>Un correo que espera horas en una bandeja es una respuesta tardía al cliente. La demora erosiona la experiencia y la confianza.</p>
+      </div>
+      <div class="card prob-card reveal d4">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
+        <h3>Oportunidades que se enfrían</h3>
+        <p>Sin acción inmediata, las oportunidades pierden momentum. Lo que no se gestiona a tiempo, sencillamente no se cierra.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUCION -->
+<section class="section" id="solucion">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow light">La solución</span>
+      <h2>Un agente de IA que entiende cada correo y dispara la acción correcta</h2>
+      <p class="lead">Conectamos Gmail, un modelo de IA (GPT) y Salesforce mediante n8n. El asistente lee cada correo entrante, decide si es relevante, identifica al cliente y la póliza, y actúa directamente sobre el CRM. Todo en segundos, sin tocar el teclado.</p>
+    </div>
+
+    <!-- FLOW DIAGRAM -->
+    <div class="flow reveal">
+      <div class="f-node">
+        <div class="fic blue">📧</div>
+        <div><div class="ft">Correo entrante</div><div class="fd">Gmail — laboratorios, médicos, aseguradoras</div></div>
+      </div>
+      <div class="f-arrow"></div>
+      <div class="f-node">
+        <div class="fic teal">🤖</div>
+        <div><div class="ft">La IA analiza el contenido</div><div class="fd">Modelo GPT lee e interpreta el correo</div></div>
+      </div>
+      <div class="f-arrow"></div>
+      <div class="f-diamond">¿Es relevante?</div>
+      <div class="f-arrow"></div>
+
+      <div class="f-branch">
+        <div class="f-col">
+          <span class="f-label no">No relevante</span>
+          <div class="f-mini"><b>Se descarta</b>Spam · publicidad · OTP · newsletters</div>
+        </div>
+        <div class="f-col">
+          <span class="f-label yes">Sí, relevante</span>
+          <div class="f-mini"><b>Identifica cliente + N.º de póliza</b>Extrae datos clave del correo</div>
+          <div class="f-arrow" style="height:18px"></div>
+          <div class="f-mini"><b>Busca la oportunidad en Salesforce</b>Match por número de póliza</div>
+        </div>
+      </div>
+
+      <div class="f-arrow"></div>
+      <div class="f-diamond">¿Requiere acción?</div>
+      <div class="f-arrow"></div>
+
+      <div class="f-branch">
+        <div class="f-col">
+          <span class="f-label yes">Requiere acción</span>
+          <div class="f-mini"><b>✅ Crea una tarea en español</b>Redactada para el equipo comercial</div>
+          <div class="f-mini"><b>🔄 Actualiza el estado</b>De la oportunidad en Salesforce</div>
+          <div class="f-mini"><b>📅 Crea un evento en el calendario</b>Cuando aplica una cita o gestión</div>
+        </div>
+        <div class="f-col">
+          <span class="f-label no" style="background:rgba(127,182,242,.18);color:#9DC6F5">Solo informativo</span>
+          <div class="f-mini"><b>💬 Publica una nota en Chatter</b>Deja trazabilidad sin generar tareas</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g3 reveal" style="margin-top:60px">
+      <div class="card" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)">
+        <div class="ic" style="background:rgba(127,182,242,.16);color:#9DC6F5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg></div>
+        <h3 style="color:#fff">Discierne lo importante</h3>
+        <p style="color:#A9C0DA">Filtra automáticamente el ruido: publicidad, códigos de verificación y boletines no llegan al equipo.</p>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)">
+        <div class="ic" style="background:rgba(16,181,166,.18);color:#5BE3D4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.2-8.6"/><path d="m9 11 3 3L22 4"/></svg></div>
+        <h3 style="color:#fff">Conecta con la póliza correcta</h3>
+        <p style="color:#A9C0DA">Encuentra la oportunidad exacta en Salesforce por número de póliza, sin búsquedas manuales.</p>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)">
+        <div class="ic" style="background:rgba(22,163,74,.18);color:#5FD98C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3 style="color:#fff">Actúa, no solo notifica</h3>
+        <p style="color:#A9C0DA">Crea tareas, mueve estados y agenda eventos. El CRM queda al día de forma autónoma.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASOS DE USO -->
+<section class="section" id="casos">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Casos de uso en vivo</span>
+      <h2>Los cinco estados que la IA gestiona automáticamente</h2>
+      <p class="lead">Cada tipo de correo se traduce en un estado de la oportunidad y un conjunto de acciones. Despliegue cada caso para ver el ejemplo y lo que hace el asistente.</p>
+    </div>
+    <div class="uc reveal">
+      <div class="uc-item">
+        <div class="uc-head"><span class="uc-badge uc-1">Scheduling Labs</span><h3>Agendamiento de laboratorios</h3><span class="uc-toggle">+</span></div>
+        <div class="uc-body"><div class="uc-inner">
+          <div class="uc-box mail"><div class="t">📩 Correo entrante</div><p>El laboratorio confirma que el cliente debe realizarse los exámenes médicos requeridos para la suscripción de la póliza.</p></div>
+          <div class="uc-box action"><div class="t">⚡ Acción de la IA</div><ul><li>Estado → <b>Scheduling Labs</b></li><li>Crea tarea: «Coordinar cita de laboratorios con el cliente»</li><li>Crea evento en calendario para el seguimiento</li></ul></div>
+        </div></div>
+      </div>
+      <div class="uc-item">
+        <div class="uc-head"><span class="uc-badge uc-2">UW Review</span><h3>Revisión de suscripción (Underwriting)</h3><span class="uc-toggle">+</span></div>
+        <div class="uc-body"><div class="uc-inner">
+          <div class="uc-box mail"><div class="t">📩 Correo entrante</div><p>La aseguradora notifica que el caso pasó al área de underwriting para evaluación de riesgo.</p></div>
+          <div class="uc-box action"><div class="t">⚡ Acción de la IA</div><ul><li>Estado → <b>UW Review</b></li><li>Crea tarea: «Dar seguimiento a la revisión de underwriting»</li><li>Nota en Chatter con el detalle del cambio</li></ul></div>
+        </div></div>
+      </div>
+      <div class="uc-item">
+        <div class="uc-head"><span class="uc-badge uc-3">Medical Records</span><h3>Solicitud de registros médicos</h3><span class="uc-toggle">+</span></div>
+        <div class="uc-body"><div class="uc-inner">
+          <div class="uc-box mail"><div class="t">📩 Correo entrante</div><p>Se requieren los registros médicos del cliente para continuar con el proceso de evaluación.</p></div>
+          <div class="uc-box action"><div class="t">⚡ Acción de la IA</div><ul><li>Estado → <b>Medical Records</b></li><li>Crea tarea: «Solicitar y cargar los registros médicos del cliente»</li><li>Evento de recordatorio para el plazo de entrega</li></ul></div>
+        </div></div>
+      </div>
+      <div class="uc-item">
+        <div class="uc-head"><span class="uc-badge uc-4">First App Declined</span><h3>Primera solicitud rechazada</h3><span class="uc-toggle">+</span></div>
+        <div class="uc-body"><div class="uc-inner">
+          <div class="uc-box mail"><div class="t">📩 Correo entrante</div><p>La aseguradora informa que la primera solicitud fue declinada e indica los motivos.</p></div>
+          <div class="uc-box action"><div class="t">⚡ Acción de la IA</div><ul><li>Estado → <b>First App Declined</b></li><li>Crea tarea prioritaria: «Contactar al cliente y evaluar reaplicación»</li><li>Nota en Chatter con los motivos del rechazo</li></ul></div>
+        </div></div>
+      </div>
+      <div class="uc-item">
+        <div class="uc-head"><span class="uc-badge uc-5">Pending Virtual Interview</span><h3>Entrevista virtual pendiente</h3><span class="uc-toggle">+</span></div>
+        <div class="uc-body"><div class="uc-inner">
+          <div class="uc-box mail"><div class="t">📩 Correo entrante</div><p>Se debe coordinar una entrevista virtual con el cliente como parte del proceso de la póliza.</p></div>
+          <div class="uc-box action"><div class="t">⚡ Acción de la IA</div><ul><li>Estado → <b>Pending Virtual Interview</b></li><li>Crea tarea: «Agendar entrevista virtual con el cliente»</li><li>Crea evento en el calendario con la franja propuesta</li></ul></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTOR / CIFRAS -->
+<section class="section" id="sector">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">La IA en el sector asegurador</span>
+      <h2>No es una apuesta: es la dirección que ya tomó la industria</h2>
+      <p class="lead">Las grandes consultoras coinciden: la IA es la mayor palanca de valor para el sector. Estas son cifras de fuentes públicas reconocidas.</p>
+    </div>
+
+    <div class="bigstat reveal">
+      <div class="bs">
+        <div class="n">US$1,1 B</div>
+        <div class="d">en valor anual que la IA podría aportar al sector asegurador global (billones = millones de millones).</div>
+        <div class="src">Fuente: McKinsey &amp; Company — proyección a 2030. <span class="est-tag">Estimación</span></div>
+      </div>
+      <div class="bs">
+        <div class="n">76%</div>
+        <div class="d">de las aseguradoras de EE.UU. ya implementaron IA generativa en al menos una función del negocio.</div>
+        <div class="src">Fuente: Deloitte — encuesta a 200 ejecutivos de seguros (2024).</div>
+      </div>
+      <div class="bs">
+        <div class="n">40–60%</div>
+        <div class="d">de ahorro de costos que esperan los CEO con IA generativa, principalmente en servicio al cliente.</div>
+        <div class="src">Fuente: Deloitte — encuesta a CEO. <span class="est-tag">Estimación</span></div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card reveal">
+        <h3>Adopción de IA generativa en aseguradoras</h3>
+        <div class="csub">Porcentaje de organizaciones que ya la implementan</div>
+        <div class="chart-box"><canvas id="chartDonut"></canvas></div>
+        <div class="src-cap"><b>Fuente:</b><span>Deloitte, encuesta a 200 ejecutivos de seguros de EE.UU. (2024). La gestión de siniestros y el servicio al cliente lideran la adopción.</span></div>
+      </div>
+
+      <div class="chart-card reveal d1">
+        <h3>Mejoras operativas con IA</h3>
+        <div class="csub">Resultados reportados en funciones clave</div>
+        <div class="chart-box"><canvas id="chartBar"></canvas></div>
+        <div class="src-cap"><b>Fuente:</b><span>Reducción de tiempos de siniestros y eficiencia en underwriting: Deloitte / Patra (2026). Reducción de tiempos de servicio: caso Zurich Insurance Group.</span></div>
+      </div>
+
+      <div class="chart-card reveal span2">
+        <h3>Velocidad de adopción: la curva se acelera</h3>
+        <div class="csub">Aseguradoras que usan modelos de lenguaje (LLM) y proyección de IA agéntica</div>
+        <div class="chart-box"><canvas id="chartLine"></canvas></div>
+        <div class="src-cap"><b>Fuentes:</b><span>Adopción de LLM 18%→63% (2024–2025): estudio anual Conning. Proyección de IA agéntica 14%→70% hacia 2028: Celent. <span class="est-tag">Estimación</span> aplica a los valores proyectados a 2028.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SALESFORCE POSIBILIDADES -->
+<section class="section" id="salesforce">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">El siguiente nivel</span>
+      <h2>Lo que más podemos automatizar sobre Salesforce</h2>
+      <p class="lead">El triage de correos es el primer paso. Sobre la misma base —n8n, IA y Salesforce— se abre un abanico de automatizaciones de alto impacto.</p>
+    </div>
+    <div class="grid g3" style="margin-top:54px">
+      <div class="sf-card reveal d1"><span class="future">Futuro</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>Respuestas automáticas al cliente</h3><p>Borradores y respuestas en el tono de la marca, listos para enviar o autoenviados según reglas.</p></div>
+      <div class="sf-card reveal d2"><span class="future">Futuro</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Recordatorios inteligentes</h3><p>Seguimientos automáticos cuando una oportunidad lleva demasiado tiempo sin movimiento.</p></div>
+      <div class="sf-card reveal d3"><span class="future">Futuro</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><h3>Generación de documentos</h3><p>Cartas, resúmenes de caso y formularios generados con los datos de la póliza.</p></div>
+      <div class="sf-card reveal d1"><span class="future">Futuro</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V7z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Scoring de leads con IA</h3><p>Priorización automática de oportunidades según probabilidad de cierre.</p></div>
+      <div class="sf-card reveal d2"><span class="future">Futuro</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></div><h3>Dashboards predictivos</h3><p>Tableros que anticipan cuellos de botella y tiempos de cierre por etapa.</p></div>
+      <div class="sf-card reveal d3"><span class="future">Futuro</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-1.9 5.4L21 21l-4.1-1.1A8.5 8.5 0 1 1 21 11.5z"/></svg></div><h3>Integración con WhatsApp</h3><p>Notificaciones y conversaciones con el cliente sincronizadas con el CRM.</p></div>
+      <div class="sf-card reveal d1"><span class="future">Futuro</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg></div><h3>Renovaciones automáticas</h3><p>Detección de pólizas próximas a vencer y disparo de campañas de renovación.</p></div>
+      <div class="sf-card reveal d2"><span class="future">Futuro</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></div><h3>Transcripción de llamadas</h3><p>Resúmenes y tareas generadas automáticamente a partir de llamadas comerciales.</p></div>
+      <div class="sf-card reveal d3"><span class="future">Futuro</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Coordinación de agenda</h3><p>Agendamiento autónomo de citas y entrevistas con disponibilidad real del equipo.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROI -->
+<section class="section" id="roi">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Impacto esperado</span>
+      <h2>Lo que esto significa para nuestra operación</h2>
+      <p class="lead">Métricas de impacto proyectadas para una operación que hoy procesa los correos de forma manual. Son estimaciones que se calibran con datos reales durante el piloto.</p>
+    </div>
+    <div class="grid g4" style="margin-top:54px">
+      <div class="roi-card reveal d1"><div class="n">10–15<span> h</span></div><div class="l">ahorradas por semana en lectura y captura manual</div></div>
+      <div class="roi-card reveal d2"><div class="n">−80<span>%</span></div><div class="l">en tiempo de respuesta al correo entrante</div></div>
+      <div class="roi-card reveal d3"><div class="n">−90<span>%</span></div><div class="l">menos errores de transcripción al CRM</div></div>
+      <div class="roi-card reveal d4"><div class="n">24/7</div><div class="l">cobertura sin depender de horarios ni cargas de trabajo</div></div>
+    </div>
+    <p class="roi-note">Todas las cifras de esta sección son <strong>estimaciones</strong> orientativas; se validan y ajustan con los datos reales de nuestra bandeja durante la fase piloto.</p>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="section" id="roadmap">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow light">El camino</span>
+      <h2>De piloto a inteligencia avanzada</h2>
+      <p class="lead">Un despliegue por fases que reduce el riesgo, demuestra valor rápido y escala con confianza.</p>
+    </div>
+    <div class="road">
+      <div class="phase reveal d1">
+        <div class="num">1</div>
+        <div class="phase-card">
+          <div class="pp">Fase 1</div>
+          <h3>Piloto</h3>
+          <ul><li>Triage de correos en una bandeja</li><li>Los 5 estados y creación de tareas</li><li>Medición de tiempos y precisión</li><li>Calibración con datos reales</li></ul>
+        </div>
+      </div>
+      <div class="phase reveal d2">
+        <div class="num">2</div>
+        <div class="phase-card">
+          <div class="pp">Fase 2</div>
+          <h3>Expansión</h3>
+          <ul><li>Más bandejas y equipos</li><li>Respuestas automáticas al cliente</li><li>Recordatorios y renovaciones</li><li>Dashboards de seguimiento</li></ul>
+        </div>
+      </div>
+      <div class="phase reveal d3">
+        <div class="num">3</div>
+        <div class="phase-card">
+          <div class="pp">Fase 3</div>
+          <h3>IA avanzada</h3>
+          <ul><li>Scoring predictivo de leads</li><li>Dashboards predictivos</li><li>Integración con WhatsApp y voz</li><li>Optimización continua del modelo</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section class="section" id="cierre">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow light">La visión</span>
+      <h2>Un equipo comercial que dedica su tiempo a las personas, no a la bandeja</h2>
+      <p class="lead">La IA se encarga del trabajo repetitivo —leer, clasificar, registrar y actualizar— para que nuestra gente haga lo que ninguna máquina puede: construir relaciones y cerrar pólizas. Propongo empezar con un piloto y dejar que los datos hablen.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><span class="logo">◆</span> Trustcore IA</div>
+    <div>Triage inteligente de correos · IA + Salesforce + n8n</div>
+    <p class="disc">Las estadísticas de mercado citadas provienen de fuentes públicas (McKinsey &amp; Company, Deloitte, Conning, Celent) y se atribuyen en cada sección; las cifras de proyección e impacto están etiquetadas como estimaciones. Documento de carácter ilustrativo para presentación ejecutiva.</p>
+  </div>
+</footer>
+
+<script>
+// NAV scroll state
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>20));
+
+// Mobile menu
+const burger=document.getElementById('burger'),navLinks=document.getElementById('navLinks');
+burger.addEventListener('click',()=>navLinks.classList.toggle('show'));
+// Smooth in-page navigation (also prevents the preview iframe from navigating away)
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const id=a.getAttribute('href');
+    if(id.length>1){
+      const t=document.querySelector(id);
+      if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});navLinks.classList.remove('show');}
+    }
+  });
+});
+
+// Accordion use cases
+document.querySelectorAll('.uc-head').forEach(h=>{
+  h.addEventListener('click',()=>{
+    const item=h.parentElement,body=item.querySelector('.uc-body'),open=item.classList.contains('open');
+    document.querySelectorAll('.uc-item').forEach(i=>{i.classList.remove('open');i.querySelector('.uc-body').style.maxHeight=null;});
+    if(!open){item.classList.add('open');body.style.maxHeight=body.scrollHeight+'px';}
+  });
+});
+
+// Reveal on scroll
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});
+},{threshold:.14});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// ---- CHARTS ----
+const NAVY='#0A2540',BLUE='#2E6FB7',TEAL='#10B5A6',GREEN='#16A34A',AMBER='#E0913B',GRID='rgba(10,37,64,.08)',INK='#3F5870';
+Chart.defaults.font.family="'Inter',sans-serif";
+Chart.defaults.color=INK;
+
+function build(){
+  // Doughnut — gen AI adoption
+  new Chart(document.getElementById('chartDonut'),{
+    type:'doughnut',
+    data:{labels:['Ya implementan IA generativa','Aún no'],
+      datasets:[{data:[76,24],backgroundColor:[TEAL,'#E2EAF3'],borderWidth:0,hoverOffset:6}]},
+    options:{cutout:'68%',plugins:{legend:{position:'bottom',labels:{padding:18,boxWidth:12,font:{size:12}}},
+      tooltip:{callbacks:{label:c=>' '+c.label+': '+c.parsed+'%'}}},
+      animation:{animateRotate:true,duration:1100}}
+  });
+
+  // Bar — operational improvements
+  new Chart(document.getElementById('chartBar'),{
+    type:'bar',
+    data:{labels:['Tiempo de ciclo\nde siniestros','Eficiencia en\nunderwriting','Tiempo de\nservicio (Zurich)'],
+      datasets:[{label:'Mejora / reducción (%)',data:[40,36,70],
+        backgroundColor:[BLUE,TEAL,NAVY],borderRadius:8,maxBarThickness:64}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y+'% de mejora'}}},
+      scales:{y:{beginAtZero:true,max:80,grid:{color:GRID},ticks:{callback:v=>v+'%'}},
+        x:{grid:{display:false},ticks:{font:{size:11}}}},
+      animation:{duration:1100}}
+  });
+
+  // Line — adoption acceleration
+  new Chart(document.getElementById('chartLine'),{
+    type:'line',
+    data:{labels:['2024','2025','2026','2027','2028'],
+      datasets:[
+        {label:'Adopción de LLM en aseguradoras (Conning)',data:[18,63,null,null,null],
+          borderColor:TEAL,backgroundColor:'rgba(16,181,166,.12)',borderWidth:3,tension:.35,fill:true,pointRadius:5,pointBackgroundColor:TEAL,spanGaps:false},
+        {label:'IA agéntica — proyección (Celent, estimación)',data:[null,null,14,null,70],
+          borderColor:AMBER,backgroundColor:'rgba(224,145,59,.10)',borderWidth:3,borderDash:[6,5],tension:.35,fill:false,pointRadius:5,pointBackgroundColor:AMBER}
+      ]},
+    options:{plugins:{legend:{position:'bottom',labels:{padding:16,boxWidth:14,font:{size:12}}},
+      tooltip:{callbacks:{label:c=>c.parsed.y==null?null:' '+c.dataset.label.split(' (')[0]+': '+c.parsed.y+'%'}}},
+      scales:{y:{beginAtZero:true,max:80,grid:{color:GRID},ticks:{callback:v=>v+'%'}},
+        x:{grid:{display:false}}},
+      animation:{duration:1200}}
+  });
+}
+if(window.Chart){build();}else{addEventListener('load',build);}
+</script>
+</body>
+</html>
